@@ -7,6 +7,12 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap');
 
+        :root {
+            --primary-color: #00d4ff;
+            --gold-accent: #d4af37;
+            --embedded-photo: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=");
+        }
+
         body, html {
             margin: 0;
             padding: 0;
@@ -20,6 +26,7 @@
             display: block;
             background-color: #f4f4f4;
             color: #333;
+            min-height: 100vh;
         }
 
         header {
@@ -51,9 +58,20 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
 
-        .news-card h2 { margin-top: 0; color: #e74c3c; }
+        .news-card h2 {
+            margin-top: 0;
+            color: #e74c3c;
+        }
 
-        /* کلمه کلیدی مخفی برای ورود به درگاه */
+        .news-media {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 14px;
+            border: 1px solid #e5e7eb;
+        }
+
         .portal-trigger {
             color: #333;
             text-decoration: none;
@@ -69,10 +87,9 @@
 
         /* --- لایه دوم: درگاه اسپکور (Portal) --- */
         #portal-layer {
-            display: none; /* در ابتدا مخفی است */
+            display: none;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             background: radial-gradient(circle at 50% 50%, #101a30 0%, #050508 100%);
@@ -82,15 +99,16 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            animation: fadeIn 2s forwards;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: fadeIn 1.2s forwards;
         }
 
         /* --- لایه سوم: اسکن صورت (Face ID Scan) --- */
         #scan-layer {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             background: #000;
@@ -98,12 +116,14 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
         .scanner-box {
             width: 280px;
             height: 350px;
-            border: 2px solid var(--primary-color, #00d4ff);
+            border: 2px solid var(--primary-color);
             border-radius: 20px;
             position: relative;
             overflow: hidden;
@@ -111,14 +131,22 @@
             box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
         }
 
-        /* خط اسکن متحرک */
+        .scanner-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.42;
+            filter: contrast(1.15) saturate(0.85);
+        }
+
         .scan-line {
             width: 100%;
             height: 4px;
-            background: #00d4ff;
+            background: var(--primary-color);
             position: absolute;
             top: 0;
-            box-shadow: 0 0 15px #00d4ff;
+            left: 0;
+            box-shadow: 0 0 15px var(--primary-color);
             animation: scanning 2s infinite linear;
         }
 
@@ -135,27 +163,29 @@
         .btn-access {
             padding: 15px 30px;
             background: transparent;
-            border: 1px solid #00d4ff;
-            color: #00d4ff;
-            font-size: 1.2rem;
+            border: 1px solid var(--gold-accent);
+            color: #f8e7b0;
+            font-size: 1.1rem;
+            border-radius: 8px;
             cursor: pointer;
             margin-top: 20px;
             transition: 0.3s;
+            font-family: inherit;
         }
 
         .btn-access:hover {
-            background: #00d4ff;
-            color: #000;
-            box-shadow: 0 0 20px #00d4ff;
+            background: var(--gold-accent);
+            color: #090d16;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.45);
         }
 
         .status-text {
             margin-top: 20px;
             font-family: monospace;
-            color: #00d4ff;
-            font-size: 1.1rem;
+            color: var(--primary-color);
+            font-size: 1.05rem;
+            text-align: center;
         }
-
     </style>
 </head>
 <body>
@@ -172,6 +202,7 @@
             <div class="news-card">
                 <h2>پیشرفت‌های جدید در حوزه هوش مصنوعی</h2>
                 <p>دانشمندان اعلام کردند که مدل‌های جدید هوش مصنوعی قادرند احساسات انسانی را با دقت ۹۹ درصد تشخیص دهند...</p>
+                <img id="news-photo" class="news-media" alt="تصویر گزارش خبری">
             </div>
 
             <div class="news-card">
@@ -188,7 +219,7 @@
 
     <!-- لایه دوم: درگاه اسپکور -->
     <div id="portal-layer">
-        <h1 style="font-size: 4rem;">SP CORE</h1>
+        <h1 style="font-size: 4rem; margin: 0;">SP CORE</h1>
         <p style="color: #00d4ff; letter-spacing: 5px;">DANGER: RESTRICTED AREA</p>
         <p style="color: #aaa;">شما وارد یک منطقه امنیتی شده‌اید. هویت شما باید تأیید شود.</p>
         <button class="btn-access" onclick="startScan()">ورود به سیستم (تأیید هویت)</button>
@@ -197,30 +228,33 @@
     <!-- لایه سوم: اسکن صورت -->
     <div id="scan-layer">
         <div class="scanner-box">
+            <img id="scan-photo" class="scanner-photo" alt="تصویر مرجع اسکن">
             <div class="scan-line"></div>
         </div>
         <div class="status-text" id="status">در حال شناسایی الگوهای چهره...</div>
     </div>
 
     <script>
+        const EMBEDDED_IMAGE_SRC = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+
+        document.getElementById("news-photo").src = EMBEDDED_IMAGE_SRC;
+        document.getElementById("scan-photo").src = EMBEDDED_IMAGE_SRC;
+
         function enterPortal() {
-            // مخفی کردن سایت خبری و نمایش درگاه
             document.getElementById('news-layer').style.display = 'none';
             document.getElementById('portal-layer').style.display = 'flex';
         }
 
         function startScan() {
-            // مخفی کردن درگاه و نمایش اسکنر
             document.getElementById('portal-layer').style.display = 'none';
             document.getElementById('scan-layer').style.display = 'flex';
 
-            // شبیه‌سازی مراحل اسکن
             const status = document.getElementById('status');
-            
+
             setTimeout(() => { status.innerText = "در حال تحلیل ساختار استخوانی..."; }, 2000);
             setTimeout(() => { status.innerText = "تشخیص عدم تطابق..."; }, 4000);
-            setTimeout(() => { 
-                status.innerText = "خطا: هویت ناشناخته! ورود مسدود شد."; 
+            setTimeout(() => {
+                status.innerText = "خطا: هویت ناشناخته! ورود مسدود شد.";
                 status.style.color = "red";
             }, 6000);
         }
